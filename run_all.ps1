@@ -8,7 +8,7 @@ if (-not (Test-Path .venv)) {
     .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 }
 $py = ".\.venv\Scripts\python.exe"
-foreach ($s in "01_download_data", "02_extract_clock_cpgs", "03_compute_clocks", "04_build_visualization_data", "06_make_figures") {
+foreach ($s in "01_download_data", "02_extract_clock_cpgs", "03_compute_clocks", "07_saturation", "04_build_visualization_data", "06_make_figures") {
     Write-Host "=== $s ==="
     & $py -I "scripts\$s.py"
     if ($LASTEXITCODE -ne 0) { throw "$s failed" }
