@@ -133,3 +133,48 @@ The scripts are plain Python and run on other systems too. Only `run_all.ps1`
 - Aging-DNA view: test the CpG-saturation hypothesis.
 - GPL13534 annotation.
 - Extras: GSE87571 as an independent dataset, cell-composition check, XGBoost + SHAP as a non-linear contrast.
+
+
+
+## Phase 2: CpG Contribution Analysis
+
+### Objective
+Investigate how individual CpG methylation sites contribute to the age predictions made by the Horvath and Hannum epigenetic clocks.
+
+### Methodology
+- Loaded the methylation beta values and clock coefficients generated during Phase 1.
+- Matched the clock CpG sites with the available methylation data.
+- Confirmed that all 353 Horvath CpGs and all 71 Hannum CpGs were available.
+- Calculated individual CpG contributions using:
+
+  `Contribution = Beta value × Clock weight`
+
+- Calculated contributions for both clocks across all 656 samples.
+- Verified the calculated predictions against the Phase 1 results.
+- Selected sample GSM989827 as an example to explore individual CpG contributions.
+
+### Visualizations
+
+**Horvath Clock**
+
+![Horvath CpG Contributions](figures/phase2_horvath_contributions.png)
+
+**Hannum Clock**
+
+![Hannum CpG Contributions](figures/phase2_hannum_contributions.png)
+
+The charts show the 10 strongest positive and 10 strongest negative CpG contributions for sample GSM989827.
+
+Positive contributions increase the model's linear prediction score, while negative contributions decrease it. Horvath's score is transformed into an age prediction; Hannum's weighted sum corresponds to its age prediction in the current implementation.
+
+### Reproducing the Analysis
+
+Run the following command from the project root:
+
+`py -3.13 scripts/07_phase2_contributions.py`
+
+The script generates the contribution dataset at:
+
+`data/processed/phase2_contributions.csv`
+
+This generated dataset is an intermediate output and is not committed to the repository.
