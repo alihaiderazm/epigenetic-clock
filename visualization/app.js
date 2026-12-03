@@ -50,10 +50,11 @@ CLOCKS.forEach(c => {
 const $ = id => document.getElementById(id);
 const ethnicities = [...new Set(S.map(s => s.ethnicity))].sort();
 ethnicities.forEach(e => { const o = document.createElement("option"); o.value = e; o.textContent = e; $("f-eth").append(o); });
-let selected = null;
+const ui = { person: null, cpg: null, wfMode: "diff", age: 70 };
 let cur = base;
 
 const state = () => ({
+  ...ui,
   clock: $("f-clock").value, sex: $("f-sex").value, eth: $("f-eth").value,
   amin: +$("f-amin").value, amax: +$("f-amax").value, thr: +$("f-thr").value,
   noise: +$("f-noise").value, drop: DROP_STEPS[+$("f-drop").value], group: $("f-group").value,
@@ -193,13 +194,13 @@ function render() {
     .attr("stroke", "var(--surface-1)").attr("stroke-width", 1).style("cursor", "pointer")
     .raise();
   gDots.selectAll("circle").on("mousemove", (ev, j) => showTip(ev, personRows(j))).on("mouseleave", hideTip)
-    .on("click", (_, j) => { selected = j; render(); });
+    .on("click", (_, j) => { ui.person = j; render(); });
 
   gRDots.selectAll("circle").data(ix, j => j).join("circle")
     .attr("cx", j => x2(S[j].age)).attr("cy", j => y2(Math.max(-35, Math.min(35, pred[j] - S[j].age))))
     .attr("r", 3).attr("fill", "var(--neutral-dot)").attr("opacity", 0.7)
     .on("mousemove", (ev, j) => showTip(ev, personRows(j))).on("mouseleave", hideTip)
-    .on("click", (_, j) => { selected = j; render(); });
+    .on("click", (_, j) => { ui.person = j; render(); });
   gRLines.selectAll("*").remove();
   CLOCKS.forEach(c => {
     const bins = d3.rollups(ix, v => ({ n: v.length, m: d3.mean(v, j => cur[c][j] - S[j].age) }), j => Math.floor(S[j].age / 5) * 5)
@@ -215,27 +216,28 @@ function render() {
     if (last) gRLines.append("text").attr("x", x2(last[0] + 2.5) + 8).attr("y", y2(last[1].m) + 4).attr("fill", "var(--text-secondary)").attr("font-size", 12).text(c);
   });
 
-  const sel = selected != null && passes(S[selected], st) ? [selected] : [];
+  const sel = ui.person != null && passes(S[ui.person], st) ? [ui.person] : [];
   gSel.selectAll("circle").data(sel).join("circle").attr("cx", j => x1(S[j].age)).attr("cy", j => y1(pred[j]))
     .attr("r", 8).attr("fill", "none").attr("stroke", "var(--select)").attr("stroke-width", 2).attr("pointer-events", "none");
   gRSel.selectAll("circle").data(sel).join("circle").attr("cx", j => x2(S[j].age)).attr("cy", j => y2(Math.max(-35, Math.min(35, pred[j] - S[j].age))))
     .attr("r", 7).attr("fill", "none").attr("stroke", "var(--select)").attr("stroke-width", 2).attr("pointer-events", "none");
   renderPerson();
   renderWaterfall(st);
+  renderDna(st, ix);
   renderPert(st);
   renderTable(st);
 }
 
 function renderPerson() {
   const el = $("person-info");
-  if (selected == null) {
+  if (ui.person == null) {
     const p = document.createElement("p"); p.className = "note";
     p.textContent = "Click a dot in view 1 to see how every CpG pushes that person's predicted age up or down.";
     el.replaceChildren(p);
     return;
   }
   el.replaceChildren();
-  const s = S[selected], dl = document.createElement("dl");
+  const s = S[ui.person], dl = document.createElement("dl");
   const add = (k, v, color) => {
     const dt = document.createElement("dt"); dt.textContent = k;
     const dd = document.createElement("dd");
@@ -244,8 +246,8 @@ function renderPerson() {
   };
   add("Sample", s.id); add("Real age", s.age + " y"); add("Sex", s.sex); add("Ethnicity", s.ethnicity); add("Plate", s.plate);
   CLOCKS.forEach(c => {
-    const e = cur[c][selected] - s.age, eb = base[c][selected] - s.age;
-    add(c, `${cur[c][selected].toFixed(1)} y (error ${e > 0 ? "+" : ""}${e.toFixed(1)})` +
+    const e = cur[c][ui.person] - s.age, eb = base[c][ui.person] - s.age;
+    add(c, `${cur[c][ui.person].toFixed(1)} y (error ${e > 0 ? "+" : ""}${e.toFixed(1)})` +
       (cur !== base ? `, without perturbation ${eb > 0 ? "+" : ""}${eb.toFixed(1)}` : ""), colorOf(c));
   });
   el.append(dl);
@@ -256,7 +258,6 @@ const wf = d3.select("#waterfall");
 const x4 = d3.scaleLinear().range([m4.l, W4 - m4.r]);
 const yearsPerUnit = c => c === "Horvath" ? 21 : 1;
 const signed = (v, d = 2) => (v > 0 ? "+" : "") + v.toFixed(d);
-let wfMode = "diff";
 
 const meanBeta = beta.map(col => d3.mean(col));
 const avgLinear = Object.fromEntries(CLOCKS.map(c => {
@@ -299,22 +300,22 @@ function waterfallRows(clock, j, mode) {
 }
 
 function wfTip(clock, r) {
-  const s = S[selected];
+  const s = S[ui.person];
   if (r.kind === "total") {
     const out = [["Predicted age", r.v.toFixed(2) + " y"], ["Real age", s.age + " y"], ["Error", signed(r.v - s.age, 1) + " y"]];
-    if (wfMode === "diff") out.push(["vs. average person", signed(r.v - avgPred[clock], 1) + " y"]);
+    if (ui.wfMode === "diff") out.push(["vs. average person", signed(r.v - avgPred[clock], 1) + " y"]);
     return out;
   }
-  if (r.kind === "start" && wfMode === "diff")
+  if (r.kind === "start" && ui.wfMode === "diff")
     return [["Average person", r.v.toFixed(2) + " y"], ["Meaning", "prediction with every CpG at its mean beta over all 656 people"]];
   if (r.kind === "start") return [["Intercept", D.horvathIntercept], ["In years", `21 × ${D.horvathIntercept} + 20 = ${r.v.toFixed(2)}`]];
   const out = [[r.rest ? "Group" : "CpG", r.id]];
   if (!r.rest) {
     out.push(["Weight", r.w], ["Beta", r.b.toFixed(4)]);
-    if (wfMode === "diff") out.push(["Mean beta", r.m.toFixed(4)], ["β − mean", signed(r.b - r.m, 4)]);
+    if (ui.wfMode === "diff") out.push(["Mean beta", r.m.toFixed(4)], ["β − mean", signed(r.b - r.m, 4)]);
   }
   out.push(["Contribution", signed(r.v) + " y"]);
-  if (clock === "Horvath") out.push([wfMode === "diff" ? "Raw w × (β − mean)" : "Raw w × β", signed(r.raw, 4)]);
+  if (clock === "Horvath") out.push([ui.wfMode === "diff" ? "Raw w × (β − mean)" : "Raw w × β", signed(r.raw, 4)]);
   out.push(["Running total", r.x1.toFixed(1) + " y"]);
   const sat = D.saturation?.[clock]?.[r.id];
   if (sat) out.push(["Flattens after 70", sat.saturates ? "yes" : "no"]);
@@ -324,7 +325,7 @@ function wfTip(clock, r) {
 function renderWaterfall(st) {
   const clock = st.clock;
   wf.selectAll("*").remove();
-  const diff = wfMode === "diff";
+  const diff = ui.wfMode === "diff";
   $("wf-diff").setAttribute("aria-pressed", diff);
   $("wf-raw").setAttribute("aria-pressed", !diff);
   legend("legend-wf", [["pushes up", "var(--wf-up)"], ["pushes down", "var(--wf-down)"],
@@ -336,12 +337,12 @@ function renderWaterfall(st) {
   $("wf-scale").textContent = clock === "Horvath"
     ? "Horvath values are converted from transformed space (× 21 years); exact for adults over 20. The raw value is in the tooltip."
     : "";
-  if (selected == null) {
+  if (ui.person == null) {
     wf.attr("viewBox", `0 0 ${W4} 0`);
     $("wf-note").textContent = "";
     return;
   }
-  const s = S[selected], rows = waterfallRows(clock, selected, wfMode), pred = rows[rows.length - 1];
+  const s = S[ui.person], rows = waterfallRows(clock, ui.person, ui.wfMode), pred = rows[rows.length - 1];
   const h = rows.length * ROW, H4 = m4.t + h + m4.b, yRow = i => m4.t + i * ROW;
   wf.attr("viewBox", `0 0 ${W4} ${H4}`);
   x4.domain(d3.extent([...(diff ? [] : [0]), s.age, ...rows.flatMap(r => [r.x0, r.x1])])).nice();
@@ -362,7 +363,15 @@ function renderWaterfall(st) {
     .attr("x", ({ r }) => x4(Math.min(r.x0, r.x1))).attr("width", ({ r }) => Math.max(1, Math.abs(x4(r.x1) - x4(r.x0))))
     .attr("y", ({ i }) => yRow(i) + 2).attr("height", ROW - 4).attr("rx", 2)
     .attr("fill", ({ r }) => fill[r.kind])
-    .on("mousemove", (ev, { r }) => showTip(ev, wfTip(clock, r))).on("mouseleave", hideTip);
+    .attr("stroke", ({ r }) => r.id === st.cpg ? "var(--select)" : null).attr("stroke-width", 1.5)
+    .style("cursor", ({ r }) => isCpgRow(r) ? "pointer" : null)
+    .on("mousemove", (ev, { r }) => showTip(ev, wfTip(clock, r))).on("mouseleave", hideTip)
+    .on("click", (_, { r }) => {
+      if (!isCpgRow(r)) return;
+      ui.cpg = r.id;
+      render();
+      $("dna-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
   wf.append("g").selectAll("circle").data(rowData.filter(d => d.r.marker)).join("circle")
     .attr("cx", ({ r }) => x4(r.v)).attr("cy", ({ i }) => yRow(i) + ROW / 2).attr("r", 5)
     .attr("fill", ({ r }) => fill[r.kind]).attr("stroke", "var(--surface-1)").attr("stroke-width", 1.5)
@@ -397,6 +406,114 @@ function renderWaterfall(st) {
   $("wf-note").textContent = notes.join(" ");
 }
 
+const isCpgRow = r => (r.kind === "up" || r.kind === "down") && !r.rest;
+
+const W5 = 760, H5 = 360, m5 = { t: 14, r: 64, b: 44, l: 56 }, YOUNG_BELOW = 60, OLD_FROM = 70;
+const dna = d3.select("#dna");
+const x5 = d3.scaleLinear().domain([10, 110]).range([m5.l, W5 - m5.r]);
+const y5 = d3.scaleLinear().range([H5 - m5.b, m5.t]);
+const weightOf = Object.fromEntries(CLOCKS.map(c => [c, Object.fromEntries(D.weights[c].cpgs.map((id, n) => [id, D.weights[c].w[n]]))]));
+const satOf = id => CLOCKS.map(c => D.saturation[c]?.[id]).find(Boolean);
+const youngIx = d3.range(N).filter(j => S[j].age < YOUNG_BELOW);
+const oldIx = d3.range(N).filter(j => S[j].age >= OLD_FROM);
+
+const topSaturating = Object.entries(D.saturation.Horvath).filter(([, s]) => s.saturates)
+  .sort((a, b) => b[1].importance - a[1].importance);
+ui.cpg = topSaturating.length ? topSaturating[0][0] : cpgs[0];
+
+$("cpg-list").replaceChildren(...cpgs.map(id => {
+  const o = document.createElement("option");
+  o.value = id;
+  o.label = [...CLOCKS.filter(c => id in weightOf[c]), ...(satOf(id)?.saturates ? ["saturates"] : [])].join(" · ");
+  return o;
+}));
+
+function fitSegment(i, ix, slope) {
+  const ma = d3.mean(ix, j => S[j].age), mb = d3.mean(ix, j => beta[i][j]);
+  const [lo, hi] = d3.extent(ix, j => S[j].age);
+  const at = a => mb + slope * (a - ma) / 10;
+  return [[lo, at(lo)], [hi, at(hi)]];
+}
+
+function renderDna(st, ix) {
+  const id = st.cpg, i = cpgIndex[id], sat = satOf(id);
+  if (document.activeElement !== $("f-cpg")) $("f-cpg").value = id;
+  $("v-age").textContent = st.age + " y";
+
+  const badge = $("dna-badge");
+  badge.classList.toggle("sat", !!sat?.saturates);
+  badge.textContent = !sat ? "" : sat.saturates
+    ? `Saturates: keeps ${Math.round(100 * sat.slopeOld / sat.slopeYoung)}% of its slope after ${OLD_FROM}`
+    : sat.slopeLoss == null ? `No clear age trend under ${YOUNG_BELOW}` : "Does not saturate";
+  const perDecade = v => signed(v, 4) + " β/decade";
+  $("dna-info").textContent = [
+    ...CLOCKS.map(c => id in weightOf[c] ? `${c} weight ${weightOf[c][id]}` : `not in ${c}`),
+    ...(sat ? [`under ${YOUNG_BELOW}: ${perDecade(sat.slopeYoung)}`, `${OLD_FROM}+: ${perDecade(sat.slopeOld)}`] : []),
+  ].join(" · ");
+
+  legend("legend-dna", [["person", css("--neutral-dot")], ["mean per 5-y band", "var(--select)"],
+    ...(st.person != null ? [["selected person", "var(--select)"]] : [])]);
+
+  dna.selectAll("*").remove();
+  const shown = ix.length ? ix : d3.range(N);
+  y5.domain(d3.extent(shown, j => beta[i][j])).nice();
+  dna.append("rect").attr("x", x5(YOUNG_BELOW)).attr("width", x5(OLD_FROM) - x5(YOUNG_BELOW))
+    .attr("y", m5.t).attr("height", H5 - m5.b - m5.t).attr("fill", "var(--grid)").attr("opacity", 0.5);
+  dna.append("g").attr("class", "gridline").attr("transform", `translate(${m5.l},0)`)
+    .call(d3.axisLeft(y5).ticks(6).tickSize(-(W5 - m5.l - m5.r)).tickFormat(""));
+  dna.append("g").attr("class", "axis").attr("transform", `translate(0,${H5 - m5.b})`).call(d3.axisBottom(x5));
+  dna.append("g").attr("class", "axis").attr("transform", `translate(${m5.l},0)`).call(d3.axisLeft(y5).ticks(6));
+  dna.append("text").attr("class", "axis-title").attr("x", (W5 + m5.l - m5.r) / 2).attr("y", H5 - 8)
+    .attr("text-anchor", "middle").text("Real age");
+  dna.append("text").attr("class", "axis-title").attr("transform", `translate(14,${(H5 - m5.b) / 2}) rotate(-90)`)
+    .attr("text-anchor", "middle").text(`Methylation (beta) of ${id}`);
+
+  dna.append("g").selectAll("circle").data(ix).join("circle")
+    .attr("cx", j => x5(S[j].age)).attr("cy", j => y5(beta[i][j])).attr("r", 3)
+    .attr("fill", "var(--neutral-dot)").attr("opacity", 0.75).style("cursor", "pointer")
+    .on("mousemove", (ev, j) => showTip(ev, [...personRows(j).slice(0, 2), ["Beta", beta[i][j].toFixed(4)]]))
+    .on("mouseleave", hideTip)
+    .on("click", (_, j) => { ui.person = j; render(); });
+
+  if (sat) {
+    [[youngIx, sat.slopeYoung, "6 4", `under ${YOUNG_BELOW}`], [oldIx, sat.slopeOld, "2 3", `${OLD_FROM}+`]].forEach(([g, slope, dash, label]) => {
+      const seg = fitSegment(i, g, slope);
+      dna.append("path").attr("d", d3.line()(seg.map(([a, b]) => [x5(a), y5(b)])))
+        .attr("fill", "none").attr("stroke", sat.saturates ? "var(--wf-down)" : "var(--text-secondary)")
+        .attr("stroke-width", 2).attr("stroke-dasharray", dash);
+      dna.append("text").attr("x", x5(seg[1][0]) + 6).attr("y", y5(seg[1][1]) + 4)
+        .attr("font-size", 11).attr("fill", "var(--text-secondary)")
+        .attr("paint-order", "stroke").attr("stroke", "var(--surface-1)").attr("stroke-width", 4).text(label);
+    });
+  }
+
+  const bands = d3.rollups(ix, v => ({ n: v.length, m: d3.mean(v, j => beta[i][j]) }), j => Math.floor(S[j].age / 5) * 5)
+    .filter(([, v]) => v.n >= 3).sort((a, b) => a[0] - b[0]);
+  dna.append("path").datum(bands).attr("fill", "none").attr("stroke", "var(--select)").attr("stroke-width", 2)
+    .attr("d", d3.line().x(([a]) => x5(a + 2.5)).y(([, v]) => y5(v.m)));
+  dna.append("g").selectAll("circle").data(bands).join("circle")
+    .attr("cx", ([a]) => x5(a + 2.5)).attr("cy", ([, v]) => y5(v.m)).attr("r", 3.5)
+    .attr("fill", "var(--select)").attr("stroke", "var(--surface-1)").attr("stroke-width", 1.5)
+    .on("mousemove", (ev, [a, v]) => showTip(ev, [["Age band", `${a}-${a + 4}`], ["People", v.n], ["Mean beta", v.m.toFixed(4)]]))
+    .on("mouseleave", hideTip);
+
+  const near = ix.filter(j => Math.abs(S[j].age - st.age) <= 2.5);
+  const atAge = near.length ? d3.mean(near, j => beta[i][j]) : null;
+  dna.append("line").attr("x1", x5(st.age)).attr("x2", x5(st.age)).attr("y1", m5.t).attr("y2", H5 - m5.b)
+    .attr("stroke", "var(--text-muted)").attr("stroke-dasharray", "3 3").attr("pointer-events", "none");
+  dna.append("text").attr("x", x5(st.age) + 6).attr("y", m5.t + 12).attr("font-size", 11).attr("fill", "var(--text-primary)")
+    .attr("paint-order", "stroke").attr("stroke", "var(--surface-1)").attr("stroke-width", 4)
+    .text(atAge == null ? `age ${st.age}: no people` : `age ${st.age}: mean β ${atAge.toFixed(3)} (n = ${near.length})`);
+  if (atAge != null) dna.append("circle").attr("cx", x5(st.age)).attr("cy", y5(atAge)).attr("r", 5)
+    .attr("fill", "var(--text-muted)").attr("stroke", "var(--surface-1)").attr("stroke-width", 1.5).attr("pointer-events", "none");
+
+  if (st.person != null && passes(S[st.person], st)) {
+    const j = st.person;
+    dna.append("circle").attr("cx", x5(S[j].age)).attr("cy", y5(beta[i][j])).attr("r", 7)
+      .attr("fill", "var(--neutral-dot)").attr("stroke", "var(--select)").attr("stroke-width", 2.5).attr("pointer-events", "none");
+  }
+}
+
 function renderTable(st) {
   const key = st.group;
   const ix = d3.range(N).filter(j => passes(S[j], st, key));
@@ -423,7 +540,13 @@ function renderTable(st) {
 ["f-clock", "f-sex", "f-eth", "f-amin", "f-amax", "f-thr", "f-noise", "f-drop", "f-group"]
   .forEach(id => $(id).addEventListener("input", render));
 $("b-reroll").addEventListener("click", () => { draw(); render(); });
-$("wf-diff").addEventListener("click", () => { wfMode = "diff"; renderWaterfall(state()); });
-$("wf-raw").addEventListener("click", () => { wfMode = "raw"; renderWaterfall(state()); });
+$("wf-diff").addEventListener("click", () => { ui.wfMode = "diff"; render(); });
+$("wf-raw").addEventListener("click", () => { ui.wfMode = "raw"; render(); });
+$("f-cpg").addEventListener("input", e => {
+  const id = e.target.value.trim();
+  if (id in cpgIndex && id !== ui.cpg) { ui.cpg = id; render(); }
+});
+$("f-cpg").addEventListener("change", e => { e.target.value = ui.cpg; });
+$("f-age").addEventListener("input", e => { ui.age = +e.target.value; render(); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 render();

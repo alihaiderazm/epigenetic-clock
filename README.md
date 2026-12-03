@@ -90,7 +90,9 @@ Open [`visualization/index.html`](visualization/index.html) in a browser. It nee
 
 - **Filters:** clock, sex, ethnicity, age range, big-error threshold.
 - **Perturbation:** noise and missing-CpG sliders recompute both clocks live in the browser.
-- **Views:** predicted vs. real age; error by age for both clocks; stability chart; selected-person panel (becomes the Phase II contribution view); metrics per age band / sex / ethnicity / plate.
+- **View 1 (where is it wrong?):** predicted vs. real age and error by age for both clocks; stability chart; metrics per age band / sex / ethnicity / plate.
+- **View 2 (why?):** contribution waterfall of the selected person (see Phase II below).
+- **View 3 (what does the DNA do?):** beta vs. age for one CpG (see Phase II below).
 
 ![UI](figures/ui_overview.png)
 
@@ -107,12 +109,15 @@ Open [`visualization/index.html`](visualization/index.html) in a browser. It nee
 │   ├── 03_compute_clocks.py         clocks, residuals, group metrics, perturbation test
 │   ├── 04_build_visualization_data.py → visualization/data.js
 │   ├── 05_methylclock_crosscheck.R  verification against methylclock (R)
-│   ├── 06_make_figures.py           → figures/*.png
-│   
+│   ├── 06_make_figures.py           → figures/*.png, saturation_summary.csv
+│   ├── 07_saturation.py             young vs. old slope per clock CpG → cpg_saturation.csv
+│   ├── 08_annotate_cpgs.py          GPL13534 gene annotation + top-20 CpGs per clock
+│   ├── 09_group_contrast.py         badly vs. well predicted 80+ (all ages and age-matched)
+│   ├── 10_check_explanations.py     saturation, plate and age-band checks of the contrast
 ├── data/
 │   ├── clock_weights/           Horvath1.csv, Hannum.csv
-│   └── processed/               samples, clock CpG betas, predictions, metrics, perturbation, cross-check
-├── visualization/               index.html + data.js (interactive Phase I view)
+│   └── processed/               samples, clock CpG betas, predictions, metrics, perturbation, cross-check, saturation
+├── visualization/               index.html + app.js + data.js (linked views 1–3)
 ├── figures/                     static charts + UI screenshots
 ```
 
@@ -121,15 +126,65 @@ Open [`visualization/index.html`](visualization/index.html) in a browser. It nee
 Requires Python ≥ 3.11 on Windows (PowerShell); R 4.6 is optional for the cross-check.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\run_all.ps1       # scripts 01–04 and 06 (~10 min, 1.2 GB download)
+powershell -ExecutionPolicy Bypass -File .\run_all.ps1       # scripts 01–04, 07 and 06 (~10 min, 1.2 GB download)
 & "C:\Program Files\R\R-4.6.2\bin\Rscript.exe" scripts\05_methylclock_crosscheck.R   # needs BiocManager::install(c("methylclock","methylclockData"))
-.\.venv\Scripts\python.exe -I 
 ```
 
-The scripts are plain Python and run on other systems too. Only `run_all.ps1`
-## Next steps (Phase II)
+The scripts are plain Python and run on other systems too. Only `run_all.ps1` is Windows-specific; elsewhere run the scripts in the order above.
 
-- Per-CpG contribution waterfall (`w·β`; ×21 for Horvath in years) for a selected person.
-- Aging-DNA view: test the CpG-saturation hypothesis.
-- GPL13534 annotation.
-- Extras: GSE87571 as an independent dataset, cell-composition check, XGBoost + SHAP as a non-linear contrast.
+## Phase II: linked views and saturation
+
+**RQ3:** Which CpG sites push a wrong prediction up or down, and why do they fail for the affected group?
+**Working hypothesis:** some clock CpGs stop changing after about 70 (saturation). A linear clock cannot follow this, so it underestimates very old people.
+
+### Linked views
+
+One shared state (selected person, selected CpG, clock, filters, waterfall mode) drives all three views:
+click a person in view 1 → view 2 shows their waterfall → click a bar → view 3 shows that CpG with the person highlighted.
+Changing the clock or filters updates all three.
+
+- **View 2, contribution waterfall.** Both clocks are linear, so weight × beta per CpG plus the intercept is exactly the prediction; no extra explanation model is needed.
+  - *Difference from average* (default): bars are `w × (β − mean β)`. They start at the average person's prediction and add up to this person's prediction.
+  - *Raw w × β*: bars plus the intercept add up to the predicted age.
+  - Hannum shows all 71 CpGs. Horvath shows the 18 largest, with the rest combined into one bar.
+  - Horvath values are converted to years (× 21). This is exact for adults over 20, because Horvath's age transformation is `age = 21 × sum + 20` there. The raw value is in the tooltip.
+- **View 3, aging DNA.** Beta vs. age for any of the 418 CpGs (type or pick the ID), with:
+  - the mean per 5-year band;
+  - straight fits for people under 60 and 70 or older;
+  - a saturation badge;
+  - an age slider that shows the mean beta at that age.
+
+### Saturation test ([`scripts/07_saturation.py`](scripts/07_saturation.py))
+
+For every clock CpG, we fit beta vs. age separately for people under 60 (n = 247) and people 70 or older (n = 242).
+A CpG **saturates** when the old slope has the same sign but keeps less than half of the young slope.
+This only applies when the young slope is at least 0.005 beta per decade.
+Importance = |weight| × years per unit × |slope_young − slope_old|.
+
+Because the clocks are linear, the slope of the *prediction* vs. age in a group is exactly Σ weight × CpG slope.
+So the old-age flattening of the prediction can be split CpG by CpG
+([`data/processed/saturation_summary.csv`](data/processed/saturation_summary.csv)).
+
+| | Horvath | Hannum |
+|---|---|---|
+| Saturating CpGs | 27 of 353 | 10 of 71 |
+| Share of total \|weight\| | 7% | 20% |
+| Prediction slope under 60 (ideal 10 y/decade) | 8.80 y/decade | 9.01 y/decade |
+| Prediction slope at 70+ | 6.54 y/decade | 7.65 y/decade |
+| Drop caused by saturating CpGs | 1.42 of 2.26 (63%) | 1.54 of 1.36 (114%) |
+| Bias 70–79 / 80+ | −3.9 / −7.5 y | +3.4 / +1.0 y |
+
+![Slopes](figures/fig6_saturation_slopes.png)
+![Top saturating CpGs](figures/fig7_saturating_cpgs.png)
+![Waterfall 85+](figures/fig8_waterfall_85plus.png)
+
+### Verdict: partly supported
+
+- **Saturation is real, and it causes most of the old-age flattening.** After 70, the Horvath prediction rises only 6.5 instead of 8.8 years per decade.
+  - 63% of that loss comes from just 27 saturating CpGs, which carry 7% of the weight.
+  - The top three examples are cg10501210, cg18473521 and cg01459453. They keep only 24–39% of their young slope (fig. 7).
+  - For Hannum, the 10 saturating CpGs explain all of its flattening (114%), because the other CpGs speed up slightly after 70.
+- **But saturation is not the whole story.** Both clocks already rise less than 10 years per decade under 60 (8.8 and 9.0).
+  - This general compression toward the middle of the age range costs about 1.0–1.2 y/decade at every age. Saturation adds roughly another 1.4–1.5 y/decade after 70.
+  - For Hannum, the flattening only shrinks its overall overestimate (+3.4 y at 70–79, +1.0 y at 80+); it does not produce an underestimate.
+- **A typical 85+ person** (fig. 8: 90 y, Horvath predicts 81.4 y) is pushed *up* by almost every CpG relative to the average person, just not far enough. The error comes from too little age signal in old age, not from a few CpGs pulling the prediction down.

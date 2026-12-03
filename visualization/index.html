@@ -128,12 +128,24 @@
   .seg button + button { border-left: 1px solid var(--axis); }
   .seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
   .wf-mode { color: var(--text-secondary); font-size: 12px; margin: 6px 0 0; }
+  .dna-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin: 8px 0; }
+  .dna-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+  .dna-controls input[type=text] {
+    font: inherit; color: var(--text-primary); background: var(--surface-1);
+    border: 1px solid var(--axis); border-radius: 6px; padding: 4px 8px; width: 150px;
+  }
+  .badge {
+    display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--axis); color: var(--text-secondary);
+  }
+  .badge.sat { border-color: var(--wf-down); color: var(--wf-down); font-weight: 600; }
+  .dna-info { font-size: 12px; color: var(--text-secondary); }
 </style>
 </head>
 <body>
 <main>
   <h1>When does the epigenetic clock get your age wrong?</h1>
-  <p class="sub">Phase I (black-box view). The Horvath and Hannum clocks applied to GSE40279: 656 people, whole blood, Illumina 450K.
+  <p class="sub">Where is the clock wrong (view 1), why (view 2), and what the DNA does (view 3). The Horvath and Hannum clocks applied to GSE40279: 656 people, whole blood, Illumina 450K.
     Each dot is one person. Note: Hannum was trained on this dataset, so its errors here are optimistic (in-sample).</p>
 
   <div class="filters card" role="group" aria-label="Filters">
@@ -191,6 +203,24 @@
         <p class="note" id="wf-scale"></p>
       </div>
     </div>
+  </section>
+
+  <section class="card mb" id="dna-card">
+    <h2>3 · What does the DNA do? Methylation of one CpG across age</h2>
+    <div class="dna-controls">
+      <label>CpG
+        <input id="f-cpg" type="text" list="cpg-list" autocomplete="off" spellcheck="false" aria-label="Choose a CpG">
+        <datalist id="cpg-list"></datalist>
+      </label>
+      <label>Age <span class="range-val" id="v-age"></span>
+        <input id="f-age" type="range" min="20" max="100" step="1" value="70">
+      </label>
+      <span class="badge" id="dna-badge"></span>
+      <span class="dna-info" id="dna-info"></span>
+    </div>
+    <div class="legend" id="legend-dna"></div>
+    <svg id="dna" viewBox="0 0 760 360" role="img" aria-label="Beta value of the chosen CpG versus age, one dot per person"></svg>
+    <p class="note">One dot per person (respects the filters). The line is the mean beta per 5-year age band. Dashed lines are straight fits for people under 60 and 70 or older; a CpG saturates when the old slope keeps less than half of the young slope. Click a bar in view 2 to show that CpG here; click a dot to select that person.</p>
   </section>
 
   <div class="grid2b">

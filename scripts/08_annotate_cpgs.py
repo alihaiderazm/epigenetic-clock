@@ -43,8 +43,8 @@ TOP_N = 20
 YEARS_PER_UNIT = {"Horvath": 21.0, "Hannum": 1.0}
 KNOWN_MARKERS = ["ELOVL2", "FHL2", "KLF14"]
 
-COLOR_POS = "#257de0"
-COLOR_NEG = "#ec4647"
+COLOR_POS = "#1d9a6c"
+COLOR_NEG = "#b8407a"
 TEXT_PRIMARY = "#191919"
 TEXT_SECONDARY = "#666666"
 GRID = "#e5e5e5"
@@ -71,9 +71,6 @@ def build_clock_table():
     table["clock"] = "Horvath"
     table.loc[in_n & ~in_h, "clock"] = "Hannum"
     table.loc[in_h & in_n, "clock"] = "both"
-
-    table["weight"] = table["weight_horvath"].where(table["clock"] == "Horvath")
-    table.loc[table["clock"] == "Hannum", "weight"] = table["weight_hannum"]
 
     print(f"Horvath CpGs: {in_h.sum()}, Hannum CpGs: {in_n.sum()}, "
           f"shared: {(in_h & in_n).sum()}, union: {len(table)}")
@@ -152,7 +149,7 @@ def annotate(clock_table):
     download_annotation()
     annot = read_annotation(clock_table.index)
     out = clock_table.join(annot, how="left").reset_index()
-    out = out[["cpg", "clock", "weight", "weight_horvath", "weight_hannum",
+    out = out[["cpg", "clock", "weight_horvath", "weight_hannum",
                "chr", "position", "gene", "gene_region", "island"]]
     out.to_csv(OUT_ANNOTATION, index=False)
 

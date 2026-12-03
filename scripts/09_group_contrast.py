@@ -35,8 +35,8 @@ GOOD_FALLBACK_ABS_ERROR = 5.0
 TOP_PRINT = 10
 TOP_PLOT = 15
 
-COLOR_UP = "#257de0"
-COLOR_DOWN = "#ec4647"
+COLOR_UP = "#1d9a6c"
+COLOR_DOWN = "#b8407a"
 TEXT_PRIMARY = "#191919"
 TEXT_SECONDARY = "#666666"
 GRID = "#e5e5e5"
@@ -141,7 +141,7 @@ def contrast_for_clock(clock, betas, pred, genes, age_matched=False):
     return out
 
 
-def plot(result, out_fig):
+def plot(result, out_fig, age_matched):
     FIGURES.mkdir(parents=True, exist_ok=True)
     clocks = [c for c in CLOCKS if (result["clock"] == c).any()]
     fig, axes = plt.subplots(1, len(clocks), figsize=(6.5 * len(clocks) + 0.5, 7.5),
@@ -184,13 +184,16 @@ def plot(result, out_fig):
     fig.legend(handles, ["pulls the old group's prediction down",
                          "pushes the old group's prediction up"],
                loc="lower center", ncol=2, frameon=False, fontsize=9,
-               bbox_to_anchor=(0.5, 0.035))
-    fig.text(0.5, 0.008,
-             "Each bar: mean contribution w x (beta - mean beta) in the badly "
-             "predicted 80+ group minus the well-predicted group. Red bars are "
-             "the CpGs that drag old people's predicted age down.",
-             ha="center", fontsize=8.5, color=TEXT_SECONDARY)
-    fig.tight_layout(rect=(0, 0.08, 1, 0.97))
+               bbox_to_anchor=(0.5, 0.05))
+    caption = ("Each bar: mean contribution w x (beta - mean beta) in the badly "
+               "predicted 80+ group minus the well-predicted group.\n")
+    if age_matched:
+        caption += "Both groups are 80+, so the bars that pull down are the CpGs that drag old people's predicted age down."
+    else:
+        caption += ("The good group covers all ages, so the bars mostly show that the bad group is older; "
+                    "see fig_group_contrast_age80.png for the age-matched comparison.")
+    fig.text(0.5, 0.008, caption, ha="center", fontsize=8.5, color=TEXT_SECONDARY)
+    fig.tight_layout(rect=(0, 0.1, 1, 0.97))
     fig.savefig(out_fig, dpi=200)
     plt.close(fig)
     print(f"Figure saved to {out_fig.relative_to(ROOT)}")
@@ -218,4 +221,4 @@ if __name__ == "__main__":
         result = pd.concat(parts, ignore_index=True)
         result.to_csv(out_csv, index=False)
         print(f"\nC3: wrote {len(result)} rows to {out_csv.relative_to(ROOT)}")
-        plot(result, out_fig)
+        plot(result, out_fig, age_matched)
