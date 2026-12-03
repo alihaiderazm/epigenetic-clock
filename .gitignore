@@ -1,7 +1,0 @@
-.venv/
-__pycache__/
-*.pyc
-*.part
-
-# 1.2 GB GEO download, recreate with scripts/01_download_data.py
-data/raw/
