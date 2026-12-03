@@ -548,5 +548,4 @@ $("f-cpg").addEventListener("input", e => {
 });
 $("f-cpg").addEventListener("change", e => { e.target.value = ui.cpg; });
 $("f-age").addEventListener("input", e => { ui.age = +e.target.value; render(); });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 render();
