@@ -1,0 +1,17 @@
+id,date,record,deliverable_of,assigned_condition,prompt_type,ai_suggestion,decision,reason
+1,2026-11-27,01_task_plan.md,Pair A,human-only,full-context planning,Split Phase II into independent files for Ali and Carola,accepted,No waiting between team members
+1,2026-11-27,01_task_plan.md,Pair A,human-only,full-context planning,Warning: swap rule means Pair A should code without AI,not acted on,Recorded as a deviation
+2,2026-11-27,02_pair_a_saturation_and_waterfall.md,Pair A,human-only,task by ID + style request,Two-slope saturation test (<60 vs 70+; <50% of slope kept),accepted,Matches plan
+2,2026-11-27,02_pair_a_saturation_and_waterfall.md,Pair A,human-only,task by ID + style request,Horvath importance x21 so both clocks are in years,accepted,Comparable units
+2,2026-11-28,02_pair_a_saturation_and_waterfall.md,Pair A,human-only,task by ID,Mean beta computed in browser not from rounded field,accepted,Bars add up exactly
+2,2026-11-28,02_pair_a_saturation_and_waterfall.md,Pair A,human-only,verification request,Headless Chrome check of waterfall sums,accepted,Numeric evidence
+3,2026-12-03,03_pair_a_views_and_carola_fixes.md,Pair A,human-only,task by ID + style request,View 3 aging DNA + linking + verdict partly supported,accepted,Covers RQ3
+3,2026-12-03,03_pair_a_views_and_carola_fixes.md,Pair A,human-only,review request,Group contrast in plan is confounded by age; use age-matched 80+ contrast,accepted,Fair comparison
+3,2026-12-03,03_pair_a_views_and_carola_fixes.md,Pair A,human-only,fix request,Move and fix Carola's scripts,accepted,Scripts crashed from repo root
+3,2026-12-03,03_pair_a_views_and_carola_fixes.md,Pair A,human-only,design request,Dark-mode modern restyle,refined: light-mode tool layout,Should look like a tool
+4,2026-12-03,04_pair_b_phase1_ui_request.md,Pair B,human-only,style request,Declined to restyle Pair B page to look hand-written,overridden by second prompt,
+4,2026-12-03,04_pair_b_phase1_ui_request.md,Pair B,human-only,style request,Restyled page with GenAI disclosure footer,rejected (not committed),Pair B page stays their own
+5,2026-12-04,05_pair_b_phase2_analysis.md,Pair B,AI-aided,task + difference request,Broken-stick BIC test per CpG,accepted,Different method from Pair A
+5,2026-12-04,05_pair_b_phase2_analysis.md,Pair B,AI-aided,task + difference request,Age-signal deficit decomposition (exact for linear clocks),accepted,Splits old-age error into compression and deficit
+5,2026-12-04,05_pair_b_phase2_analysis.md,Pair B,AI-aided,task + difference request,Verdict weakly supported,accepted,3/353 Horvath CpGs bend clearly
+6,2026-11-30,06_pair_b_contributions_abrar.md,Pair B,AI-aided,TO BE COMPLETED BY ABRAR,,,

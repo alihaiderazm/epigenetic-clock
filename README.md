@@ -2,12 +2,25 @@
 
 **Team Neural Ninjas**, AI and Visualization Lab WS26, JKU Linz
 
-| Student ID | Name | Phase I |
+| Student ID | Name | Pair | Phase I (assigned) | Phase II (assigned) |
+|---|---|---|---|---|
+| K12556511 | Ali Haider Warraich | A | AI-aided | human-only |
+| K01421148 | Carola Gödeke | A | AI-aided | human-only |
+| K12338096 | Abrar Ahmad | B | human-only | AI-aided |
+| K12557466 | Haseeb Ahmed | B | human-only | AI-aided |
+
+Actual GenAI use differed from the assigned Phase II roles. This is documented in [`ai_reflection_final.md`](ai_reflection_final.md) (section 2) and [`ai-interactions/phase2/`](ai-interactions/phase2/).
+
+**Where to find what**
+
+| | Pair A | Pair B |
 |---|---|---|
-| K12556511 | Ali Haider Warraich | with GenAI |
-| K01421148 | Carola Gödeke | with GenAI |
-| K12338096 | Abrar Ahmad | without GenAI |
-| K12557466 | Haseeb Ahmed | without GenAI |
+| Phase I code | [`scripts/`](scripts/) 01–06, [`visualization/`](visualization/) | [`pair-b/scripts/`](pair-b/scripts/) 01–03 |
+| Phase II code | [`scripts/`](scripts/) 07 (Ali), 08–10 (Carola); views 2–3 in [`visualization/`](visualization/) | [`pair-b/scripts/04_phase2_analysis.py`](pair-b/scripts/04_phase2_analysis.py), [`pair-b/scripts/05_cpg_contributions_abrar.py`](pair-b/scripts/05_cpg_contributions_abrar.py), [`pair-b/visualization/phase2_explorer.html`](pair-b/visualization/phase2_explorer.html) |
+| Results write-up | this README | [`pair-b/README.md`](pair-b/README.md) |
+| GenAI records | [`ai-interactions/phase1/`](ai-interactions/phase1/) | [`ai-interactions/phase2/`](ai-interactions/phase2/) |
+| Reflection | [`ai_reflection_midpoint.md`](ai_reflection_midpoint.md) (Phase I, incl. pair comparison) | [`ai_reflection_final.md`](ai_reflection_final.md) (both phases) |
+| Final presentation | [`presentation/`](presentation/) | same |
 
 
 ---
@@ -21,7 +34,7 @@ Epigenetic clocks are pre-trained models that estimate a person's age from DNA m
   - **RQ2:** How stable are the predictions when the input is perturbed (measurement noise, missing CpGs)?
 - **VIS4AI, Phase II (white box, next):** explain the errors by showing which CpG sites drive each prediction (contribution waterfall) and how those sites behave across age.
   - **RQ3:** Which CpG sites push a wrong prediction up or down, and why do they fail for the affected group?
-- **AI4VIS:** one pair works with generative AI, the other without; the pairs swap in Phase II. See [`ai-interactions/`](ai-interactions/) and [`ai_reflection_midpoint.md`](ai_reflection_midpoint.md).
+- **AI4VIS:** one pair works with generative AI, the other without; the pairs swap in Phase II. See [`ai-interactions/`](ai-interactions/), [`ai_reflection_midpoint.md`](ai_reflection_midpoint.md) and [`ai_reflection_final.md`](ai_reflection_final.md).
 
 **Working hypothesis:** the clocks are linear, but some CpGs stop changing in old age (saturation), so the clocks underestimate very old people.
 
@@ -46,8 +59,8 @@ Weights: the published coefficients, from the [biolearn](https://github.com/bio-
 | Dataset | Content | Use |
 |---|---|---|
 | [GSE40279](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE40279) | 656 people, whole blood, Illumina 450K; age 19–101, sex, ethnicity (Caucasian-European / Hispanic-Mexican), 9 processing plates. Values: BeadStudio average beta | Core dataset (Phase I and II). **Caveat:** Hannum was trained on it, so Hannum results are in-sample |
-| [GSE87571](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE87571) | 732 people, whole blood, 450K | Planned: independent test set (extra) |
-| [GPL13534](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL13534) | 450K chip annotation | Planned: gene/chromosome of CpGs (Phase II) |
+| [GSE87571](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE87571) | 732 people, whole blood, 450K | Planned extra, not done: independent test set |
+| [GPL13534](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL13534) | 450K chip annotation | Phase II: gene, chromosome and region of every clock CpG (both pairs) |
 
 The 1.2 GB GSE40279 series matrix is **not** committed (`.gitignore`); `scripts/01_download_data.py` downloads it. Everything derived from it is in `data/processed/`. All 418 clock CpGs are present with 0 missing values, so no imputation was needed.
 
@@ -101,8 +114,12 @@ Open [`visualization/index.html`](visualization/index.html) in a browser. It nee
 ```
 ├── README.md                    task, models, datasets, results (this file)
 ├── team-info.json, workload.json
-├── ai-interactions/             GenAI interaction records (Phase I, AI-aided pair)
-├── ai_reflection_midpoint.md    reflection on GenAI use in Phase I
+├── ai-interactions/
+│   ├── phase1/                  Phase I records (AI-aided pair A)
+│   └── phase2/                  Phase II records (AI-aided pair B, plus Pair A's AI use)
+├── ai_reflection_midpoint.md    reflection on GenAI use in Phase I, incl. pair comparison
+├── ai_reflection_final.md       updated reflection: both phases, both pairs
+├── presentation/                final slide deck (10 min)
 ├── scripts/
 │   ├── 01_download_data.py          GEO data + clock weights
 │   ├── 02_extract_clock_cpgs.py     stream 473k×656 matrix → 418 clock CpGs + sample table
@@ -119,6 +136,12 @@ Open [`visualization/index.html`](visualization/index.html) in a browser. It nee
 │   └── processed/               samples, clock CpG betas, predictions, metrics, perturbation, cross-check, saturation
 ├── visualization/               index.html + app.js + data.js (linked views 1–3)
 ├── figures/                     static charts + UI screenshots
+└── pair-b/                      Pair B (Abrar, Haseeb): own pipeline, Phase I and II
+    ├── scripts/                 01_get_data, 02_run_clocks, 03_phase1_figures (Phase I);
+    │                            04_phase2_analysis, 05_cpg_contributions_abrar (Phase II)
+    ├── data/processed/          Pair B outputs (breakpoints, age-signal deficit, …)
+    ├── visualization/           index.html (Phase I), phase2_explorer.* (Phase II)
+    └── figures/                 Pair B figures
 ```
 
 ## Reproduce
@@ -131,6 +154,13 @@ powershell -ExecutionPolicy Bypass -File .\run_all.ps1       # scripts 01–04, 
 ```
 
 The scripts are plain Python and run on other systems too. Only `run_all.ps1` is Windows-specific; elsewhere run the scripts in the order above.
+
+Pair B's pipeline runs from its own folder and uses its own copy of the processed data:
+
+```bash
+cd pair-b
+python scripts/02_run_clocks.py && python scripts/03_phase1_figures.py && python scripts/04_phase2_analysis.py && python scripts/05_cpg_contributions_abrar.py
+```
 
 ## Phase II: linked views and saturation
 
@@ -188,3 +218,24 @@ So the old-age flattening of the prediction can be split CpG by CpG
   - This general compression toward the middle of the age range costs about 1.0–1.2 y/decade at every age. Saturation adds roughly another 1.4–1.5 y/decade after 70.
   - For Hannum, the flattening only shrinks its overall overestimate (+3.4 y at 70–79, +1.0 y at 80+); it does not produce an underestimate.
 - **A typical 85+ person** (fig. 8: 90 y, Horvath predicts 81.4 y) is pushed *up* by almost every CpG relative to the average person, just not far enough. The error comes from too little age signal in old age, not from a few CpGs pulling the prediction down.
+
+## Phase II, Pair B: breakpoints and age-signal deficit
+
+Full write-up: [`pair-b/README.md`](pair-b/README.md). In short:
+
+- **Broken-stick test per CpG** (breakpoint chosen from the data, accepted only if ΔBIC > 6): only 3 of 353 Horvath CpGs bend clearly, none of them flattening; 3 of 71 Hannum CpGs flatten.
+- **Age-signal deficit:** of Horvath's −7.5 y at 80+, −5.4 y would remain even if every CpG kept its under-65 trend (compression), and −2.0 y comes from CpGs falling behind it. The gap grows with age (−0.2 y at 70–79, −2.6 y at 85+).
+- **Verdict:** weakly supported.
+
+![Age-signal deficit](pair-b/figures/fig7_phase2_age_signal_deficit.png)
+
+## Combined Phase II conclusion
+
+| | Pair A | Pair B |
+|---|---|---|
+| Saturating / flattening CpGs (Horvath) | 27 of 353 (threshold: < 50 % of slope kept) | 0 of 353 flatten (ΔBIC > 6) |
+| Share of the old-age error due to CpGs falling behind | 63 % of the post-70 slowdown | 27 % of the 80+ error |
+| Verdict | partly supported | weakly supported |
+
+Both pairs agree that **most of the old-age underestimate is compression**: a linear clock fitted across all ages rises less than one year per year of age, so it pulls old people towards the middle. Saturation adds a smaller part, and it is spread over many CpGs. The two pairs' counts of saturating CpGs differ because Pair A's criterion has no significance test and Pair B's requires strong model evidence. The comparison is discussed in [`ai_reflection_final.md`](ai_reflection_final.md), section 3.
+
