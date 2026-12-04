@@ -20,7 +20,6 @@ Actual GenAI use differed from the assigned Phase II roles. This is documented i
 | Results write-up | this README | [`pair-b/README.md`](pair-b/README.md) |
 | GenAI records | [`ai-interactions/phase1/`](ai-interactions/phase1/) | [`ai-interactions/phase2/`](ai-interactions/phase2/) |
 | Reflection | [`ai_reflection_midpoint.md`](ai_reflection_midpoint.md) (Phase I, incl. pair comparison) | [`ai_reflection_final.md`](ai_reflection_final.md) (both phases) |
-| Final presentation | [`presentation/`](presentation/) | same |
 
 
 ---
@@ -119,7 +118,6 @@ Open [`visualization/index.html`](visualization/index.html) in a browser. It nee
 │   └── phase2/                  Phase II records (AI-aided pair B, plus Pair A's AI use)
 ├── ai_reflection_midpoint.md    reflection on GenAI use in Phase I, incl. pair comparison
 ├── ai_reflection_final.md       updated reflection: both phases, both pairs
-├── presentation/                final slide deck (10 min)
 ├── scripts/
 │   ├── 01_download_data.py          GEO data + clock weights
 │   ├── 02_extract_clock_cpgs.py     stream 473k×656 matrix → 418 clock CpGs + sample table
