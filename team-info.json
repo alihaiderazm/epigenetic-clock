@@ -1,26 +1,61 @@
 {
-    "submission_id": 1,
-    "submission_type": "midpoint",
+    "submission_id": 2,
+    "submission_type": "final",
     "team_name": "Neural Ninjas",
+    "task": "Find where and why two published epigenetic clocks (Horvath 2013, Hannum 2013) mis-estimate chronological age from blood DNA methylation",
+    "models": ["Horvath 2013 multi-tissue clock (353 CpGs)", "Hannum 2013 blood clock (71 CpGs)"],
+    "datasets": ["GSE40279 (656 people, whole blood, Illumina 450K)", "GPL13534 (450K annotation)"],
+    "repository": "https://github.com/alihaiderazm/epigenetic-clock",
+    "ai_condition_note": "The flags below are the assigned roles. Where actual AI use differed from them, this is documented in ai_reflection_final.md (section 2) and ai-interactions/phase2/.",
+    "pairs": {
+        "pair_a": {
+            "members": ["K12556511", "K01421148"],
+            "phase_1": "AI-aided",
+            "phase_2": "human-only",
+            "code": "scripts/, visualization/ (repository root)"
+        },
+        "pair_b": {
+            "members": ["K12338096", "K12557466"],
+            "phase_1": "human-only",
+            "phase_2": "AI-aided",
+            "code": "pair-b/"
+        }
+    },
     "students": [
         {
             "first_name": "Ali Haider",
             "last_name": "Warraich",
-            "workload": 0.25
-        },
-        {
-            "first_name": "Abrar",
-            "last_name": "Ahmad",
-            "workload": 0.25
-        },
-        {
-            "first_name": "Haseeb",
-            "last_name": "Ahmed",
+            "student_id": "K12556511",
+            "pair": "A",
+            "ai_aided_phase_1": true,
+            "ai_aided_phase_2": false,
             "workload": 0.25
         },
         {
             "first_name": "Carola",
             "last_name": "Gödeke",
+            "student_id": "K01421148",
+            "pair": "A",
+            "ai_aided_phase_1": true,
+            "ai_aided_phase_2": false,
+            "workload": 0.25
+        },
+        {
+            "first_name": "Abrar",
+            "last_name": "Ahmad",
+            "student_id": "K12338096",
+            "pair": "B",
+            "ai_aided_phase_1": false,
+            "ai_aided_phase_2": true,
+            "workload": 0.25
+        },
+        {
+            "first_name": "Haseeb",
+            "last_name": "Ahmed",
+            "student_id": "K12557466",
+            "pair": "B",
+            "ai_aided_phase_1": false,
+            "ai_aided_phase_2": true,
             "workload": 0.25
         }
     ]

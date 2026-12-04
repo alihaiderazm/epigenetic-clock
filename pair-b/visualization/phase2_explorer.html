@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epigenetic Clock · Phase II (team B): Where does the age signal go?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  // Apply the saved theme before first paint (no flash).
+  try {
+    const q = new URLSearchParams(location.search).get("theme"), t = ["light", "dark"].includes(q) ? q : localStorage.getItem("ec-theme");
+    if (t) document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="phase2_explorer.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#overview" aria-label="Back to top">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3c0 6 10 6 10 12s-10 3-10 6"/><path d="M17 3c0 6-10 6-10 12s10 3 10 6"/><path d="M8.5 7h7M8.5 17h7"/></svg>
+    </span>
+    <span class="brand-text">Epigenetic Clock <span class="brand-sub">Phase II</span></span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#person">Person</a>
+    <a href="#contrib">Contributions</a>
+    <a href="#dna">Aging DNA</a>
+    <a href="#bends">Bends</a>
+    <a href="#deficit">Deficit</a>
+  </nav>
+  <div class="top-actions">
+    <div class="seg clock-seg" role="group" aria-label="Clock">
+      <button type="button" data-clock="Horvath" aria-pressed="true"><i class="dot" style="--c: var(--horvath)"></i>Horvath</button>
+      <button type="button" data-clock="Hannum" aria-pressed="false"><i class="dot" style="--c: var(--hannum)"></i>Hannum</button>
+    </div>
+    <button class="icon-btn" id="b-theme" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+    <a class="btn ghost sm" href="index.html" title="Phase I black-box explorer">Phase I view
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+    </a>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- ============ Overview ============ -->
+  <section id="overview" class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">VIS4AI · Phase II · team B · white-box view · GSE40279, 656 people</p>
+      <h1>Where does the age signal go in <em>old</em> people?</h1>
+      <p class="lede">Both clocks are linear, so every prediction splits exactly into per-CpG contributions.
+        We extrapolate each CpG's <b>young-age trend</b> (under 65) to older people and measure, in years, how far each CpG
+        falls behind it. We also test every CpG for a <b>bend</b> in its age curve with a broken-stick fit.</p>
+      <div class="verdict">
+        <span class="verdict-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>Saturation hypothesis: weakly supported</span>
+        <ul id="verdict-list"></ul>
+      </div>
+    </div>
+    <div class="hero-card card">
+      <div class="card-head">
+        <h2>Where does the old-age error come from?</h2>
+        <span class="hint">mean error in years, split in two</span>
+      </div>
+      <div class="legend" id="legend-slope"></div>
+      <svg class="chart" id="slope-chart" viewBox="0 0 520 210" role="img" aria-label="Mean error per old age group, split into the error of the young trend and the deficit of CpGs falling behind it"></svg>
+      <p class="caption" id="slope-caption"></p>
+    </div>
+  </section>
+
+  <div class="kpis" id="kpis" aria-live="polite"></div>
+
+  <!-- ============ Filter bar ============ -->
+  <div class="filterbar" role="group" aria-label="Population filters">
+    <span class="fb-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
+      Population
+    </span>
+    <label class="fb-field">Sex
+      <select id="f-sex"><option value="all">All</option><option value="F">Female</option><option value="M">Male</option></select>
+    </label>
+    <label class="fb-field">Ethnicity <select id="f-eth"><option value="all">All</option></select></label>
+    <label class="fb-field">Age <input id="f-amin" type="number" min="0" max="120" value="0" aria-label="Minimum age"></label>
+    <label class="fb-field">to <input id="f-amax" type="number" min="0" max="120" value="120" aria-label="Maximum age"></label>
+    <span class="fb-count" id="fb-count"></span>
+    <span class="spacer"></span>
+    <button class="btn ghost sm" id="b-reset" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      Reset
+    </button>
+  </div>
+
+  <!-- ============ 1 · Person ============ -->
+  <section id="person" class="block">
+    <header class="block-head">
+      <span class="step">1</span>
+      <div><h2>Pick a person</h2><p>Each dot is one person. Below zero, the clock thinks they are younger than they are. Click a dot or use a shortcut.</p></div>
+    </header>
+    <div class="grid-person">
+      <div class="card">
+        <div class="legend" id="legend-pick"></div>
+        <svg class="chart" id="pick" viewBox="0 0 640 330" role="img" aria-label="Prediction error by real age, one dot per person; click to select"></svg>
+      </div>
+      <div class="card person-card">
+        <div class="quick" role="group" aria-label="Quick picks">
+          <button class="chip" type="button" data-pick="worst80">Worst under-estimate 80+</button>
+          <button class="chip" type="button" data-pick="typical85">Typical 85+</button>
+          <button class="chip" type="button" data-pick="over">Biggest over-estimate</button>
+          <button class="chip" type="button" data-pick="random">Random</button>
+        </div>
+        <div id="person-info"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2 · Contributions ============ -->
+  <section id="contrib" class="block">
+    <header class="block-head">
+      <span class="step">2</span>
+      <div><h2>Which CpGs hold this prediction back?</h2>
+        <p>Default: each bar is how far one CpG sits above or below its own young-age trend at this person's age, in years. The bars lead from the prediction the young trends would give to the actual prediction. Click a bar to follow that CpG across age.</p></div>
+    </header>
+    <div class="card">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Waterfall mode">
+          <button type="button" data-wf="trend" aria-pressed="true">vs. young trend</button>
+          <button type="button" data-wf="diff" aria-pressed="false">vs. average person</button>
+          <button type="button" data-wf="raw" aria-pressed="false">Raw w × β</button>
+        </div>
+        <div class="seg" role="group" aria-label="Number of CpGs shown" id="wf-top"></div>
+        <span class="spacer"></span>
+        <div class="legend" id="legend-wf"></div>
+      </div>
+      <svg class="chart" id="waterfall" viewBox="0 0 900 100" role="img" aria-label="Waterfall of per-CpG contributions to the selected person's predicted age"></svg>
+      <p class="caption" id="wf-note"></p>
+      <details class="about"><summary>How to read this</summary>
+        <p id="wf-mode"></p><p id="wf-scale"></p></details>
+    </div>
+  </section>
+
+  <!-- ============ 3 · Aging DNA ============ -->
+  <section id="dna" class="block">
+    <header class="block-head">
+      <span class="step">3</span>
+      <div><h2>What does this CpG do across a lifetime?</h2>
+        <p>Methylation of one CpG against age. The solid line is the best broken-stick fit (the dot marks the bend); the dashed line is the young-age trend extrapolated to old age. The gap between the dots and the dashed line in old people is this CpG's age-signal deficit.</p></div>
+    </header>
+    <div class="grid-dna">
+      <aside class="card cpg-card" id="cpg-card"></aside>
+      <div class="card">
+        <div class="toolbar">
+          <label class="tb-field">CpG
+            <input id="f-cpg" type="text" list="cpg-list" autocomplete="off" spellcheck="false" placeholder="cg… or gene">
+            <datalist id="cpg-list"></datalist>
+          </label>
+          <label class="tb-field grow">Probe age <span class="pill" id="v-age"></span>
+            <input id="f-age" type="range" min="20" max="100" step="1" value="70">
+          </label>
+        </div>
+        <div class="legend" id="legend-dna"></div>
+        <svg class="chart" id="dna-chart" viewBox="0 0 760 340" role="img" aria-label="Beta value of the chosen CpG versus age, one dot per person"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 · Bends ============ -->
+  <section id="bends" class="block">
+    <header class="block-head">
+      <span class="step">4</span>
+      <div><h2>Does any CpG clearly bend with age?</h2>
+        <p>For every clock CpG we fit a broken-stick line with a data-chosen breakpoint (40–90 y) and compare it with a straight line (ΔBIC). Above the line at ΔBIC = 6 the bend is strongly supported. Dot size = |weight| in years.</p></div>
+    </header>
+    <div class="grid-sat">
+      <div class="card">
+        <div class="legend" id="legend-bend"></div>
+        <svg class="chart" id="bend-chart" viewBox="0 0 600 420" role="img" aria-label="Breakpoint age versus evidence for a bend, one dot per clock CpG"></svg>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Strongest evidence for a bend</h3><span class="hint">ranked by ΔBIC</span></div>
+        <ol class="rank" id="bend-list"></ol>
+        <p class="caption" id="bend-caption"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 · Deficit ============ -->
+  <section id="deficit" class="block">
+    <header class="block-head">
+      <span class="step">5</span>
+      <div><h2>Which CpGs fall behind their young-age trend?</h2>
+        <p>Age-signal deficit = mean contribution of a CpG in the old group minus what it would contribute if it kept its young-age trend. Because the clock is linear, the bars add up exactly to (prediction − young-trend prediction).</p></div>
+    </header>
+    <div class="card">
+      <div class="toolbar wrap">
+        <div class="tb-field">Old group
+          <div class="seg" role="group" aria-label="Old group" id="d-group"></div>
+        </div>
+        <label class="tb-field">Young trend fitted on people under <span class="pill" id="v-lin"></span>
+          <input id="f-lin" type="range" min="50" max="70" step="1" value="65">
+        </label>
+      </div>
+      <div class="mini-kpis" id="d-kpis"></div>
+      <div class="legend" id="legend-deficit"></div>
+      <svg class="chart" id="deficit-chart" viewBox="0 0 900 100" role="img" aria-label="Age-signal deficit per CpG for the old group"></svg>
+      <p class="caption" id="d-note"></p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p><b>Caveats.</b> Hannum was trained on GSE40279, so its results here are in-sample. Horvath contributions are computed in its transformed space and converted to years (× 21), which is exact for adults over 20.
+      Breakpoints, deficits and gene names (GPL13534) come from <code>scripts/04_phase2_analysis.py</code>; the deficit view recomputes them live.</p>
+    <p>Team Neural Ninjas · Pair B (Abrar Ahmad, Haseeb Ahmed) · AI and Visualization Lab WS26 · JKU Linz</p>
+  </footer>
+</main>
+
+<div class="tooltip" id="tip" role="tooltip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="phase2_data.js"></script>
+<script src="phase2_explorer.js"></script>
+</body>
+</html>

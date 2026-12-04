@@ -5,7 +5,12 @@
 - Carola Gödeke, K01421148
 
 **Team:** Neural Ninjas · **Assistant:** Claude (Anthropic), via Claude Code in VS Code
-**Detailed records:** [`ai-interactions/`](ai-interactions/)
+
+**Human-only pair (Phase I):**
+- Abrar Ahmad, K12338096
+- Haseeb Ahmed, K12557466
+
+**Detailed records:** [`ai-interactions/phase1/`](ai-interactions/phase1/)
 
 ---
 
@@ -59,3 +64,38 @@ The questions, the scope and the acceptance of every result stayed with us. The 
 4. Keep the **interaction log as we go.** Reconstructing it afterwards loses the reasons for decisions.
 
 In Phase II we work **without** GenAI, while Abrar and Haseeb use it. We expect the Phase II tasks (contribution waterfall, aging-DNA view) to take us longer without AI. They also depend more on domain interpretation, where our own judgement mattered most in Phase I.
+
+## 7. Comparing the two pairs (added for the final submission)
+
+*Added after the midpoint feedback: "Complete the AI reflection by comparing the two pairs' workflows, visual choices and findings." Where we have no evidence for Pair B's side, the gap is marked **[Pair B]** for Abrar and Haseeb to fill in.*
+
+### Workflows
+
+| | Pair A (AI-aided) | Pair B (human-only) |
+|---|---|---|
+| Process | One long Claude Code session (09.11): download, parsing, clocks, metrics, perturbation, D3 tool, R cross-check, video | **[Pair B: how you worked, which tools, how long it took]** |
+| Code | 498 lines of Python in 5 scripts plus a 60-line R cross-check; D3 page that recomputes both clocks in the browser | 462 lines of Python in 3 scripts (`pair-b/scripts/01–03`), committed 03.12 |
+| Verification | Own cross-check against methylclock (0.0000 y); browser vs. Python (≤ 0.02 y) | No independent cross-check: `pair-b/data/processed/crosscheck_summary.csv` is Pair A's file. Agreement with Pair A's numbers was the de facto check |
+| Interactive view | Built by the AI | `pair-b/visualization/index.html` is byte-identical to Pair A's midpoint page, so Pair B did **not** build its own interactive view |
+
+### Visual choices
+
+| Pair A | Pair B |
+|---|---|
+| Interactive predicted-vs-real scatter with filters and noise sliders | Static slide charts |
+| Residual vs. age as a continuous scatter with 5-year band means; trend as **years per decade** (−2.0 / −1.6) | Bias per age band as grouped bars; trend as a single **residual–age correlation** (r = −0.51 / −0.48) |
+| Error band shown as "off by > 8 y" highlighting per person | **Share off by > 8 y per age band** as bars. This made one thing obvious that Pair A's views showed but our slides never said: 57 % of under-40s are off by > 8 y on Hannum |
+| Batch effect (plate) and stability (noise / missing CpGs) charts | Hannum bias by sex as a separate bar chart |
+
+### Findings
+
+- **Same core answer, independently computed numbers:** MAE 4.8 / 5.5 y, Horvath −7.5 y at 80+, Hannum +4.7 y, men +6.0 vs. women +3.6 y.
+- **Only Pair A:** the official-package verification, the plate effect confounded with age (±3 y after adjustment), and the noise and missing-CpG stability (RQ2).
+- **Pair B's emphasis that we missed:** Hannum's problem is mainly with the *young*; more than half of under-40s are off by > 8 y. Pair A framed Hannum as "overestimates almost everyone".
+
+### What the comparison tells us about GenAI
+
+- **Breadth:** with AI, Pair A covered both research questions plus verification and a live tool in one session. Pair B covered RQ1 only by the midpoint.
+- **Confidence:** Pair A's confidence rested on a numeric check against the official package. Pair B's rested on reaching the same numbers as Pair A, which is a weaker kind of evidence.
+- **Different framing:** the human-only pair chose simpler, more direct charts (per-band shares), and those surfaced a finding the AI-aided pair under-reported.
+- **Not independent everywhere:** sharing Pair A's dashboard and cross-check file means the Phase I comparison is only clean for the slide charts and the scripts. **[Pair B: confirm or correct]**
