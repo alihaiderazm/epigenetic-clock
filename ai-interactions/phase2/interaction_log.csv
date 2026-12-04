@@ -1,0 +1,14 @@
+id,record,deliverable_of,assigned_condition,prompt_type,ai_suggestion,decision,reason
+1,01_task_plan.md,Pair A,human-only,full-context planning,Split Phase II into independent files for Ali (A1-A11) and Carola (C1-C4),accepted,No waiting between team members
+2,02_pair_a_saturation_and_waterfall.md,Pair A,human-only,coding help + verification request,Two-slope saturation test (<60 vs 70+; <50% of slope kept),accepted,Matches plan
+2,02_pair_a_saturation_and_waterfall.md,Pair A,human-only,coding help + verification request,Horvath importance x21 so both clocks are in years,accepted,Comparable units
+2,02_pair_a_saturation_and_waterfall.md,Pair A,human-only,coding help + verification request,One row per clock for the 6 shared CpGs (424 rows),accepted,Each clock weights them differently
+2,02_pair_a_saturation_and_waterfall.md,Pair A,human-only,coding help + verification request,Mean beta computed in browser not from rounded field,accepted,Bars add up exactly
+2,02_pair_a_saturation_and_waterfall.md,Pair A,human-only,coding help + verification request,Warning when Horvath prediction is below 20,accepted,Bars only add up approximately there
+2,02_pair_a_saturation_and_waterfall.md,Pair A,human-only,coding help + verification request,Headless Chrome check of waterfall sums,accepted,Numeric evidence
+3,03_pair_b_phase1_ui_request.md,Pair B,human-only,style request,Declined to restyle Pair B page,overridden,
+3,03_pair_b_phase1_ui_request.md,Pair B,human-only,style request,Restyled page with GenAI disclosure footer,rejected (not committed),Pair B page stays their own
+4,04_pair_b_phase2_analysis.md,Pair B,AI-aided,task + difference request,Broken-stick BIC test per CpG,accepted,Different method from Pair A
+4,04_pair_b_phase2_analysis.md,Pair B,AI-aided,task + difference request,Age-signal deficit decomposition (exact for linear clocks),accepted,Splits old-age error into compression and deficit
+4,04_pair_b_phase2_analysis.md,Pair B,AI-aided,task + difference request,Delete outputs of earlier Pair-A-like method,accepted,Avoid two contradicting analyses on one branch
+4,04_pair_b_phase2_analysis.md,Pair B,AI-aided,task + difference request,Verdict weakly supported,accepted,3/353 Horvath CpGs bend clearly
