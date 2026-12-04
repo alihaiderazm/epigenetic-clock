@@ -1,0 +1,3 @@
+clock,cpgs,saturating,weight_share,pred_slope_young,pred_slope_old,slope_drop,drop_from_saturating,share_of_drop,bias_70_79,bias_80plus
+Horvath,353,27,0.0734,8.7983,6.5423,2.2561,1.4208,0.6297,-3.8532,-7.4654
+Hannum,71,10,0.1999,9.0091,7.6526,1.3565,1.5401,1.1354,3.4072,1.0418

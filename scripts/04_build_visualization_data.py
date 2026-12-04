@@ -19,6 +19,7 @@ def main() -> None:
     betas = pd.read_csv(PROC / "clock_cpg_betas.csv", index_col="cpg")[pred.sample_id]
     betas = betas.T.fillna(betas.median(axis=1)).T  # same median imputation as step 3
     pert = pd.read_csv(PROC / "perturbation_results.csv")
+    sat = pd.read_csv(PROC / "cpg_saturation.csv")
 
     weights = {}
     for clock, file in [("Horvath", "Horvath1.csv"), ("Hannum", "Hannum.csv")]:
@@ -38,6 +39,16 @@ def main() -> None:
         "betas": {cpg: [round(float(v), 4) for v in row] for cpg, row in betas.iterrows()},
         "medians": {cpg: round(float(v), 4) for cpg, v in betas.median(axis=1).items()},
         "perturbation": pert.round(3).to_dict(orient="records"),
+        "means": {cpg: round(float(v), 5) for cpg, v in betas.mean(axis=1).items()},
+        "saturation": {
+            clock: {
+                r.cpg: {"slopeYoung": round(r.slope_young, 5), "slopeOld": round(r.slope_old, 5),
+                        "slopeLoss": None if pd.isna(r.slope_loss) else round(r.slope_loss, 3),
+                        "saturates": bool(r.saturates), "importance": round(r.importance, 4)}
+                for r in df.itertuples()
+            }
+            for clock, df in sat.groupby("clock")
+        },
     }
     OUT.write_text("window.CLOCK_DATA = " + json.dumps(payload, separators=(",", ":")) + ";\n",
                    encoding="utf-8")
